@@ -120,7 +120,10 @@ remap(KEYMAP *curmap, int c, PF funct, KEYMAP *pref_map)
 				pfp[i++] = curmap->map_default;
 			pfp[i] = funct;
 			ele->k_num = c;
+			if (ele->k_funcp_malloced)
+				free(ele->k_funcp);
 			ele->k_funcp = pfp;
+			ele->k_funcp_malloced = 1;
 		} else if (n2 <= MAPELEDEF) {
 			if ((pfp = calloc(ele->k_num - c + 1,
 			    sizeof(PF))) == NULL)
@@ -133,7 +136,10 @@ remap(KEYMAP *curmap, int c, PF funct, KEYMAP *pref_map)
 				pfp[n2] = curmap->map_default;
 			pfp[0] = funct;
 			ele->k_base = c;
+			if (ele->k_funcp_malloced)
+				free(ele->k_funcp);
 			ele->k_funcp = pfp;
+			ele->k_funcp_malloced = 1;
 		} else {
 			if (curmap->map_num >= curmap->map_max) {
 				if ((newmap = reallocmap(curmap)) == NULL)
@@ -149,11 +155,13 @@ remap(KEYMAP *curmap, int c, PF funct, KEYMAP *pref_map)
 				mep->k_base = (mep - 1)->k_base;
 				mep->k_num = (mep - 1)->k_num;
 				mep->k_funcp = (mep - 1)->k_funcp;
+				mep->k_funcp_malloced = (mep - 1)->k_funcp_malloced;
 				mep->k_prefmap = (mep - 1)->k_prefmap;
 			}
 			ele->k_base = c;
 			ele->k_num = c;
 			ele->k_funcp = pfp;
+			ele->k_funcp_malloced = 1;
 			ele->k_prefmap = NULL;
 			curmap->map_num++;
 		}
@@ -229,11 +237,13 @@ remap(KEYMAP *curmap, int c, PF funct, KEYMAP *pref_map)
 				mep->k_base = (mep - 1)->k_base;
 				mep->k_num = (mep - 1)->k_num;
 				mep->k_funcp = (mep - 1)->k_funcp;
+				mep->k_funcp_malloced = (mep - 1)->k_funcp_malloced;
 				mep->k_prefmap = (mep - 1)->k_prefmap;
 			}
 			ele->k_num = c - !n2;
 			(ele + 1)->k_base = c + n2;
 			(ele + 1)->k_funcp = pfp;
+			(ele + 1)->k_funcp_malloced = 1;
 			ele += !n2;
 			ele->k_prefmap = NULL;
 			curmap->map_num++;
@@ -283,6 +293,7 @@ reallocmap(KEYMAP *curmap)
 		mp->map_element[i].k_base = curmap->map_element[i].k_base;
 		mp->map_element[i].k_num = curmap->map_element[i].k_num;
 		mp->map_element[i].k_funcp = curmap->map_element[i].k_funcp;
+		mp->map_element[i].k_funcp_malloced = curmap->map_element[i].k_funcp_malloced;
 		mp->map_element[i].k_prefmap = curmap->map_element[i].k_prefmap;
 	}
 	for (mps = maps; mps != NULL; mps = mps->p_next) {
@@ -886,9 +897,11 @@ cleanup:
 	lp = maclcur->l_fp;
 	while (lp != maclcur) {
 		np = lp->l_fp;
+		free(lp->l_text);
 		free(lp);
 		lp = np;
 	}
+	free(lp->l_text);
 	free(lp);
 	maclhead = NULL;
 	macrodef = FALSE;

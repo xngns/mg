@@ -7,12 +7,13 @@
  */
 
 struct map_element {
-	KCHAR		 k_base;	/* first key in element		 */
-	KCHAR		 k_num;		/* last key in element		 */
-	PF		*k_funcp;	/* pointer to array of pointers	 */
-					/* to functions			 */
-	struct keymap_s *k_prefmap;	/* keymap of ONLY prefix key in	 */
-					/* element			 */
+	KCHAR		 k_base;		/* first key in element             */
+	KCHAR		 k_num;			/* last key in element              */
+	PF		*k_funcp;		/* pointer to array of pointers     */
+						/* to functions                     */
+	struct keymap_s *k_prefmap;		/* keymap of ONLY prefix key in     */
+						/* element                          */
+	int		 k_funcp_malloced;	/* k_funcp is dynamically allocated */
 };
 
 /*
