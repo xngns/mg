@@ -28,6 +28,7 @@
 #include "kbd.h"
 #include "funmap.h"
 #include "macro.h"
+#include "pathnames.h"
 
 #ifdef  MGLOG
 #include "log.h"
@@ -177,6 +178,15 @@ main(int argc, char **argv)
 	if (ffp != NULL) {
 		(void)load(ffp, file);
 		ffclose(ffp, NULL);
+	}
+
+	/* directory-local startup file. */
+	if (getcwdir(file, sizeof(file)) == TRUE) {
+		(void)strlcat(file, _PATH_MG_LOCAL, sizeof(file));
+		if ((ffp = fopen(file, "r")) != NULL) {
+			(void)load(ffp, file);
+			ffclose(ffp, NULL);
+		}
 	}
 
 	if (batch) {

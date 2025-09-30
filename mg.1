@@ -1142,10 +1142,11 @@ Open a dired buffer in the parent directory.
 Close the current dired buffer.
 .El
 .Sh CONFIGURATION FILES
-There are two configuration files,
-.Pa .mg
+There are three configuration files,
+.Pa .mg ,
+.Pa .mg-TERM ,
 and
-.Pa .mg-TERM .
+.Pa .mg-local .
 Here,
 .Ev TERM
 represents the name of the terminal type; e.g. if the terminal type
@@ -1155,7 +1156,12 @@ is set to
 will use
 .Pa .mg-vt100
 as a startup file.
-The terminal type startup file is used first.
+The terminal type startup file is used first,
+followed by the generic
+.Pa ~/.mg
+file, and finally the directory-local
+.Pa .mg-local
+file from the current working directory if it exists.
 .Pp
 The startup file format is a list of commands, one per line, as used for
 interactive evaluation.
@@ -1181,6 +1187,8 @@ as the first character of a line.
 normal startup file
 .It Pa ~/.mg-TERM
 terminal-specific startup file
+.It Pa .mg-local
+directory-local startup file
 .It Pa ~/.mg.d
 alternative backup file location
 .It Pa /usr/share/doc/mg/tutorial
